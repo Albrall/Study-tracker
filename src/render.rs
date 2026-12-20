@@ -206,7 +206,7 @@ pub fn export_json(state: &State) -> String {
     }
     let (grand_total, grand_done) = state.overall();
     out.push_str(&format!(
-        ",[\"الإجمالي\",{},{},{}]}",
+        ",[\"الإجمالي\",{},{},{}]}}",
         grand_total,
         grand_done,
         grand_total - grand_done
@@ -313,7 +313,7 @@ mod tests {
     fn export_json_shape() {
         let mut st = State::new();
         st.set_status(1, 2);
-        st.set_note(1, "ملاحظة \"خاصة\"");
+        st.set_note(1, "ملاحظة \"خاصة\"".into());
         let j = export_json(&st);
         assert!(j.starts_with("{\"rows\":["));
         assert!(j.ends_with("]}"));

@@ -157,6 +157,10 @@ check("reset → notes cleared", !store[STORAGE_KEY].includes("مراجعة سر
 
 /* ------------------------------------------------------------------ */
 console.log("— Excel export (SheetJS mock fed by Rust data) —");
+// the previous reset cleared everything; set one status so the export carries a live label
+const selE = d1.querySelectorAll(".row")[0].querySelector(".status-select");
+selE.value = "2";
+selE.dispatchEvent(new w1.Event("change", { bubbles: true }));
 let exported = null;
 w1.XLSX = {
   utils: {
@@ -189,8 +193,8 @@ check(
   exported && exported.wb.Sheets["جدول المذاكرة"].aoa[2][4] === "مكتمل"
 );
 check(
-  "summary has 3 systems + total",
-  exported && exported.wb.Sheets["ملخص التقدم"].aoa.length === 7
+  "summary has title + header + 3 systems + total",
+  exported && exported.wb.Sheets["ملخص التقدم"].aoa.length === 6
 );
 
 /* ------------------------------------------------------------------ */

@@ -211,7 +211,6 @@ pub fn export_json(state: &State) -> String {
         grand_done,
         grand_total - grand_done
     ));
-    out.push('}');
     out
 }
 

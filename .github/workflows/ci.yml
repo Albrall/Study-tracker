@@ -15,16 +15,22 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Rust unit tests
-        run: cargo test
+        run: |
+          set -o pipefail
+          cargo test 2>&1 | tee /tmp/rust-test.log
 
       - name: Build WebAssembly
-        run: sh build.sh
+        run: |
+          set -o pipefail
+          sh build.sh 2>&1 | tee /tmp/build.log
 
       - name: Install JS test dependencies
         run: npm ci
 
       - name: Integration tests (jsdom + real wasm)
-        run: npm test
+        run: |
+          set -o pipefail
+          npm test 2>&1 | tee /tmp/e2e.log
 
       - name: Commit built wasm
         run: |
@@ -38,3 +44,13 @@ jobs:
           git commit -m "chore: build wasm artifact [skip ci]"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Report failure logs as annotations
+        if: failure()
+        run: |
+          for f in /tmp/rust-test.log /tmp/build.log /tmp/e2e.log; do
+            if [ -f "$f" ]; then
+              msg=$(tail -n 60 "$f" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk 'BEGIN{ORS=""} NR>1{printf "%0A"} {printf "%s", $0}')
+              echo "::error title=$(basename "$f")::$msg"
+            fi
+          done

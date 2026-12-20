@@ -99,9 +99,9 @@ impl State {
                 continue;
             }
             if !q.is_empty() {
-                let hit = t.name.to_lowercase().contains(&q)
-                    || SYSTEMS[t.system as usize].to_lowercase().contains(&q)
-                    || self.notes[i].to_lowercase().contains(&q);
+                let hit = t.name.to_lowercase().contains(q.as_str())
+                    || SYSTEMS[t.system as usize].to_lowercase().contains(q.as_str())
+                    || self.notes[i].to_lowercase().contains(q.as_str());
                 if !hit {
                     continue;
                 }
@@ -261,7 +261,7 @@ mod tests {
         st.search = "zzz-nothing".into();
         assert_eq!(st.visible().len(), 0);
         st.search = String::new();
-        st.set_note(1, "ECG review مجدول".into());
+        st.set_note(1, "ECG review مراجعة".into());
         st.search = "مراجعة".into();
         assert_eq!(st.visible(), vec![0]);
     }
@@ -298,10 +298,10 @@ mod tests {
         assert_eq!(st.visible(), vec![0, 22]);
         st.filter_status = 1;
         assert_eq!(st.visible(), vec![1]);
-        // invalid ids/statuses are ignored
+        // invalid ids/statuses are ignored (statuses[0] must stay 2)
         st.set_status(99, 2);
         st.set_status(1, 7);
-        assert_eq!(st.statuses[0], 0);
+        assert_eq!(st.statuses[0], 2);
     }
 
     #[test]

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>خطة المذاكرة المرتبة — Study Tracker</title>
+  <meta name="description" content="متابعة خطة مذاكرة القلب والريئة والدم — 23 موضوعًا مع حالات وفلاترة وتصدير Excel." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="brand">
+        <span class="logo">📚</span>
+        <span>خطة المذاكرة <b>المرتبة</b></span>
+      </span>
+      <button id="themeBtn" class="ghost-btn" type="button" aria-label="تبديل الوضع الليلي">
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-text">
+        <span class="eyebrow">Cardiology &amp; HTN · Pulmonary · Hematology</span>
+        <h1>جدول مراجعة <span class="grad">٢٣ موضوعًا</span> مرتب حسب الأولوية</h1>
+        <p class="sub">تحديث حالات المذاكرة وترتيب الأسابيع ومتابعة الإنجاز لحظيًا — مبني بلغة Rust/WebAssembly.</p>
+        <div class="actions">
+          <button id="resetBtn" class="ghost-btn danger" type="button">إعادة التعيين</button>
+          <button id="exportBtn" class="ghost-btn" type="button">⬇ تصدير Excel</button>
+        </div>
+      </div>
+      <div class="ring-box" aria-hidden="true">
+        <svg class="ring" viewBox="0 0 140 140" width="140" height="140">
+          <circle class="ring-track" cx="70" cy="70" r="62" />
+          <circle id="ringFill" class="ring-fill" cx="70" cy="70" r="62" />
+        </svg>
+        <div class="ring-label"><b id="ringPct">0%</b><span>إنجاز</span></div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="الإحصائيات">
+      <div class="stat-card total"><span class="stat-num" id="statTotal">23</span><span class="stat-label">إجمالي المواضيع</span></div>
+      <div class="stat-card done"><span class="stat-num" id="statDone">0</span><span class="stat-label">مكتمل</span></div>
+      <div class="stat-card doing"><span class="stat-num" id="statDoing">0</span><span class="stat-label">جاري</span></div>
+      <div class="stat-card todo"><span class="stat-num" id="statTodo">23</span><span class="stat-label">لم يبدأ</span></div>
+      <div class="stat-card bar"><span class="stat-label">التقدم الكلي</span><span class="progress"><i id="overallBar"></i></span></div>
+    </section>
+
+    <section class="toolbar" aria-label="أدوات التصفية">
+      <label class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="searchInput" type="search" placeholder="ابحث في المواضيع أو الملاحظات…" />
+      </label>
+      <div class="chips" id="systemChips" role="group" aria-label="تصفية حسب النظام">
+        <button class="chip active" data-sys="-1" type="button">الكل</button>
+        <button class="chip chip-cardio" data-sys="0" type="button">Cardiology &amp; HTN</button>
+        <button class="chip chip-pulm" data-sys="1" type="button">Pulmonary</button>
+        <button class="chip chip-hema" data-sys="2" type="button">Hematology</button>
+      </div>
+      <select id="dayFilter" class="select" aria-label="تصفية حسب اليوم">
+        <option value="-1">كل الأيام</option>
+        <option value="1">اليوم 1</option>
+        <option value="2">اليوم 2</option>
+        <option value="3">اليوم 3</option>
+        <option value="4">اليوم 4</option>
+        <option value="5">اليوم 5</option>
+      </select>
+      <select id="statusFilter" class="select" aria-label="تصفية حسب الحالة">
+        <option value="-1">كل الحالات</option>
+        <option value="0">لم يبدأ</option>
+        <option value="1">جاري</option>
+        <option value="2">مكتمل</option>
+      </select>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>جدول المذاكرة</h2>
+        <span class="muted">انقر على الحالة لتحديث الإنجاز فورًا</span>
+      </div>
+
+      <div class="table" role="table" aria-label="جدول المذاكرة">
+        <div class="thead" role="row">
+          <span>#</span>
+          <span>الأولوية</span>
+          <span>الموضوع</span>
+          <span>الحالة</span>
+          <span>اليوم</span>
+          <span>ملاحظات</span>
+        </div>
+        <div id="rows" role="rowgroup">
+          <div class="empty-state"><span class="big">⏳</span>جارٍ تحميل محرك Rust…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>ملخص التقدم</h2>
+        <span class="muted">حسب النظام · تحديث لحظي</span>
+      </div>
+      <div class="sum-table" role="table">
+        <div id="summaryTable" role="rowgroup"></div>
+      </div>
+      <p class="foot-note">الألوان: <span class="legend done">مكتمل</span> · <span class="legend doing">جاري</span> · <span class="legend todo">لم يبدأ</span></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">مصدر البيانات: <code>study_plan_schedule-v2 2.xlsx</code> · مبني بلغة Rust → WebAssembly · 3 أنظمة · 23 موضوعًا · 5 أيام مقترحة</div>
+  </footer>
+
+  <div id="toast" role="status"></div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

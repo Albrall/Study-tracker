@@ -16,9 +16,10 @@ fi
 rustup target add wasm32-unknown-unknown
 cargo build --release --target wasm32-unknown-unknown
 
-mkdir -p pkg dist/pkg
+mkdir -p pkg dist/pkg dist/vendor
 cp target/wasm32-unknown-unknown/release/*.wasm pkg/app.wasm
 cp index.html styles.css app.js dist/
 cp pkg/app.wasm dist/pkg/app.wasm
+cp vendor/xlsx.full.min.js dist/vendor/
 
 echo "Build complete → dist/"

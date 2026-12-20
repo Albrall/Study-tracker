@@ -50,7 +50,8 @@ jobs:
         run: |
           for f in /tmp/rust-test.log /tmp/build.log /tmp/e2e.log; do
             if [ -f "$f" ]; then
-              msg=$(tail -n 60 "$f" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' | awk 'BEGIN{ORS=""} NR>1{printf "%0A"} {printf "%s", $0}')
+              msg=$(tail -n 80 "$f" | sed -e 's/%/%25/g' -e 's/\r/%0D/g')
+              msg=${msg//$'\n'/%0A}
               echo "::error title=$(basename "$f")::$msg"
             fi
           done

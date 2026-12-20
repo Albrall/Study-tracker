@@ -1,0 +1,3 @@
+# Make sure the linear memory is exported so JavaScript can read/write it.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--export-memory"]

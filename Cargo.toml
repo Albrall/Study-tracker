@@ -1,0 +1,15 @@
+[package]
+name = "study-tracker"
+version = "0.1.0"
+edition = "2021"
+description = "Study tracker core compiled to WebAssembly"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1

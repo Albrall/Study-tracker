@@ -205,12 +205,8 @@ pub fn export_json(state: &State) -> String {
         ));
     }
     let (grand_total, grand_done) = state.overall();
-    out.push_str(&format!(
-        ",[\"الإجمالي\",{},{},{}]}}",
-        grand_total,
-        grand_done,
-        grand_total - grand_done
-    ));
+    out.push_str(&format!(",[\"الإجمالي\",{},{},{}", grand_total, grand_done, grand_total - grand_done));
+    out.push_str("]]}");
     out
 }
 

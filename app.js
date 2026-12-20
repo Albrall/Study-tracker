@@ -12,9 +12,21 @@
  */
 
 const STORAGE_KEY = "study-tracker-v3";
+const VIEW_KEY = STORAGE_KEY + ":view";
 const $ = (sel) => document.querySelector(sel);
 
 let wasm = null;
+
+/* apply the persisted view synchronously, before the wasm boots */
+try {
+  const savedView = localStorage.getItem(VIEW_KEY);
+  if (savedView === "table" || savedView === "calendar") {
+    const p = document.getElementById("planPanel");
+    if (p) p.dataset.view = savedView;
+  }
+} catch (e) {
+  /* storage unavailable */
+}
 
 /* ---------- wasm string helpers ---------- */
 
@@ -44,6 +56,7 @@ function callWithStr(fn, str) {
 function renderRows() {
   wasm.render_rows();
   $("#rows").innerHTML = outStr();
+  renderCalendar();
 }
 
 function renderSummary() {
@@ -67,6 +80,130 @@ function renderAll() {
   renderRows();
   renderSummary();
   renderStats();
+}
+
+/* ---------- calendar view (projects the visible rows into 5 day columns) ---------- */
+
+function renderCalendar() {
+  const cal = $("#calendar");
+  if (!cal) return;
+  try {
+    const rows = Array.from(document.querySelectorAll("#rows .row"));
+    if (!rows.length) {
+      const empty = document.querySelector("#rows .empty-state");
+      cal.innerHTML = "";
+      if (empty) {
+        const wrap = document.createElement("div");
+        wrap.className = "cal-empty";
+        wrap.appendChild(empty.cloneNode(true));
+        cal.appendChild(wrap);
+      }
+      return;
+    }
+    const byDay = {};
+    rows.forEach((r) => {
+      const badge = r.querySelector(".day-badge");
+      const m = badge ? badge.textContent.match(/\d+/) : null;
+      const day = m ? Number(m[0]) : 1;
+      (byDay[day] || (byDay[day] = [])).push(r);
+    });
+    cal.innerHTML = "";
+    for (let d = 1; d <= 5; d++) {
+      const list = byDay[d] || [];
+      const col = document.createElement("div");
+      col.className = "cal-day" + (list.length ? "" : " is-empty");
+      col.dataset.day = String(d);
+
+      const head = document.createElement("div");
+      head.className = "cal-head";
+      const name = document.createElement("b");
+      name.textContent = "اليوم " + d;
+      const count = document.createElement("span");
+      count.className = "cal-count";
+      count.textContent = list.length ? list.length + " مواضيع" : "مخفية";
+      head.append(name, count);
+
+      const body = document.createElement("div");
+      body.className = "cal-body";
+      list.forEach((r) => body.appendChild(buildCalCard(r)));
+
+      col.append(head, body);
+      cal.appendChild(col);
+    }
+  } catch (err) {
+    /* calendar is a convenience view — never break the table */
+    console.error(err);
+  }
+}
+
+function buildCalCard(row) {
+  const card = document.createElement("div");
+  const sysCls = row.classList.contains("sys-cardio")
+    ? "cardio"
+    : row.classList.contains("sys-pulm")
+      ? "pulm"
+      : "hema";
+  let extra = "";
+  if (row.classList.contains("is-done")) extra = " is-done";
+  else if (row.classList.contains("is-doing")) extra = " is-doing";
+  card.className = "cal-card sys-" + sysCls + extra;
+  card.dataset.id = row.dataset.id || "";
+  card.dataset.topic = row.dataset.topic || "";
+  card.style.animationDelay = row.style.animationDelay || "0ms";
+
+  const badge = row.querySelector(".sys-badge");
+  if (badge) card.appendChild(badge.cloneNode(true));
+
+  const topic = document.createElement("span");
+  topic.className = "cal-topic";
+  topic.textContent = row.dataset.topic || "";
+  card.appendChild(topic);
+
+  const meta = document.createElement("div");
+  meta.className = "cal-meta";
+  const order = row.querySelector(".order");
+  if (order) meta.appendChild(order.cloneNode(true));
+  const statusWrap = document.createElement("span");
+  statusWrap.className = "cal-status";
+  const sel = row.querySelector(".status-select");
+  if (sel) statusWrap.appendChild(sel.cloneNode(true));
+  meta.appendChild(statusWrap);
+  card.appendChild(meta);
+
+  const noteInput = row.querySelector(".notes-input");
+  if (noteInput && noteInput.value) {
+    const note = document.createElement("span");
+    note.className = "cal-note";
+    note.textContent = "📝 " + noteInput.value;
+    card.appendChild(note);
+  }
+  return card;
+}
+
+/* ---------- table ⇄ calendar toggle ---------- */
+
+function currentView() {
+  const panel = $("#planPanel");
+  return panel && panel.dataset.view === "table" ? "table" : "calendar";
+}
+
+function setView(view, persist) {
+  const panel = $("#planPanel");
+  if (!panel) return;
+  panel.dataset.view = view;
+  document.querySelectorAll(".view-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.view === view);
+  });
+  const title = $("#planTitle");
+  if (title) title.textContent = view === "calendar" ? "تقويم المذاكرة" : "جدول المذاكرة";
+  if (view === "calendar") renderCalendar();
+  if (persist) {
+    try {
+      localStorage.setItem(VIEW_KEY, view);
+    } catch (e) {
+      /* storage unavailable */
+    }
+  }
 }
 
 /* ---------- persistence ---------- */
@@ -101,20 +238,24 @@ function toast(msg) {
 
 /* ---------- events ---------- */
 
+function handleStatusChange(e) {
+  const sel = e.target.closest(".status-select");
+  if (!sel) return;
+  const holder = sel.closest("[data-id]");
+  if (!holder) return;
+  const id = Number(holder.dataset.id);
+  const topic = holder.dataset.topic || "";
+  const code = Number(sel.value);
+  wasm.set_status(id, code);
+  renderAll();
+  saveState();
+  if (code === 2) toast("✅ " + topic + " — مكتمل");
+  else if (code === 1) toast("⏳ " + topic + " — جاري");
+}
+
 function bindEvents() {
-  $("#rows").addEventListener("change", (e) => {
-    const sel = e.target.closest(".status-select");
-    if (!sel) return;
-    const row = sel.closest(".row");
-    const id = Number(row.dataset.id);
-    const topic = row.dataset.topic || "";
-    const code = Number(sel.value);
-    wasm.set_status(id, code);
-    renderAll();
-    saveState();
-    if (code === 2) toast("✅ " + topic + " — مكتمل");
-    else if (code === 1) toast("⏳ " + topic + " — جاري");
-  });
+  $("#rows").addEventListener("change", handleStatusChange);
+  $("#calendar").addEventListener("change", handleStatusChange);
 
   $("#rows").addEventListener("input", (e) => {
     const inp = e.target.closest(".notes-input");
@@ -165,6 +306,10 @@ function bindEvents() {
     const next = cur === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     localStorage.setItem(STORAGE_KEY + ":theme", next);
+  });
+
+  document.querySelectorAll(".view-btn").forEach((btn) => {
+    btn.addEventListener("click", () => setView(btn.dataset.view, true));
   });
 }
 
@@ -250,8 +395,11 @@ async function boot() {
     loadState();
     renderAll();
     bindEvents();
+    setView(currentView(), false);
   } catch (err) {
     console.error(err);
+    const panel = $("#planPanel");
+    if (panel) panel.dataset.view = "table"; // show the error state in the table
     $("#rows").innerHTML =
       '<div class="empty-state"><span class="big">⚠️</span>تعذّر تحميل محرك Rust — أعد تحميل الصفحة</div>';
     try {

@@ -81,6 +81,19 @@ check(
 );
 
 /* ------------------------------------------------------------------ */
+console.log("— calendar view (default) —");
+check("default view is calendar", d1.querySelector("#planPanel").dataset.view === "calendar");
+check("calendar has 5 day columns", d1.querySelectorAll(".cal-day").length === 5);
+check("calendar shows all 23 cards", d1.querySelectorAll(".cal-card").length === 23);
+check("day 1 has 4 cards", d1.querySelectorAll('.cal-day[data-day="1"] .cal-card').length === 4);
+check("day 2 has 6 cards", d1.querySelectorAll('.cal-day[data-day="2"] .cal-card').length === 6);
+check("day 4 has 5 cards", d1.querySelectorAll('.cal-day[data-day="4"] .cal-card').length === 5);
+check(
+  "every calendar card has a status select",
+  [...d1.querySelectorAll(".cal-card")].every((c) => c.querySelector(".status-select"))
+);
+
+/* ------------------------------------------------------------------ */
 console.log("— status change propagates to stats & summary —");
 const sel0 = d1.querySelectorAll(".row")[0].querySelector(".status-select");
 sel0.value = "2";
@@ -98,6 +111,10 @@ check(
   "state persisted to localStorage",
   typeof store[STORAGE_KEY] === "string" && store[STORAGE_KEY].startsWith("v3\n")
 );
+check(
+  "calendar card 1 reflects the new status",
+  d1.querySelector('.cal-card[data-id="1"] .status-select').classList.contains("st-done")
+);
 
 /* ------------------------------------------------------------------ */
 console.log("— reload restores saved state in a fresh wasm instance —");
@@ -114,6 +131,7 @@ const dayF = d1.querySelector("#dayFilter");
 dayF.value = "5";
 dayF.dispatchEvent(new w1.Event("change", { bubbles: true }));
 check("day 5 → 4 rows", d1.querySelectorAll(".row").length === 4);
+check("calendar follows day filter → 4 cards", d1.querySelectorAll(".cal-card").length === 4);
 dayF.value = "-1";
 dayF.dispatchEvent(new w1.Event("change", { bubbles: true }));
 check("back to all days → 23 rows", d1.querySelectorAll(".row").length === 23);
@@ -122,6 +140,7 @@ const search = d1.querySelector("#searchInput");
 search.value = "anemia";
 search.dispatchEvent(new w1.Event("input", { bubbles: true }));
 check("search 'anemia' → 3 rows", d1.querySelectorAll(".row").length === 3);
+check("calendar follows search → 3 cards", d1.querySelectorAll(".cal-card").length === 3);
 search.value = "";
 search.dispatchEvent(new w1.Event("input", { bubbles: true }));
 check("cleared search → 23 rows", d1.querySelectorAll(".row").length === 23);
@@ -138,6 +157,19 @@ check("status filter مكتمل → 1 row", d1.querySelectorAll(".row").length =
 statusF.value = "-1";
 statusF.dispatchEvent(new w1.Event("change", { bubbles: true }));
 check("cleared status filter → 23 rows", d1.querySelectorAll(".row").length === 23);
+
+d1.querySelector('.view-btn[data-view="table"]').click();
+check(
+  "view toggle switches to table",
+  d1.querySelector("#planPanel").dataset.view === "table" &&
+    d1.querySelector('.view-btn[data-view="table"]').classList.contains("active")
+);
+d1.querySelector('.view-btn[data-view="calendar"]').click();
+check(
+  "view toggle switches back to calendar",
+  d1.querySelector("#planPanel").dataset.view === "calendar" &&
+    d1.querySelector('.view-btn[data-view="calendar"]').classList.contains("active")
+);
 
 /* ------------------------------------------------------------------ */
 console.log("— notes —");

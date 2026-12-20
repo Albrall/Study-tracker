@@ -110,11 +110,17 @@
       </div>
     </section>
 
-    <!-- ═══════════ Study table ═══════════ -->
-    <section class="panel">
+    <!-- ═══════════ Study plan (table ⇄ calendar) ═══════════ -->
+    <section class="panel" id="planPanel" data-view="calendar">
       <div class="panel-head">
-        <h2>جدول المذاكرة</h2>
-        <span class="muted">انقر على الحالة لتحديث الإنجاز فورًا</span>
+        <h2 id="planTitle">تقويم المذاكرة</h2>
+        <div class="head-right">
+          <span class="muted hint">انقر على الحالة لتحديث الإنجاز فورًا</span>
+          <div class="view-toggle" role="group" aria-label="طريقة العرض">
+            <button type="button" class="view-btn" data-view="table">📋 جدول</button>
+            <button type="button" class="view-btn active" data-view="calendar">📅 تقويم</button>
+          </div>
+        </div>
       </div>
 
       <div class="table" role="table" aria-label="جدول المذاكرة">
@@ -130,6 +136,8 @@
           <div class="empty-state"><span class="big">⏳</span>جارٍ تحميل محرك Rust…</div>
         </div>
       </div>
+
+      <div class="calendar" id="calendar" aria-label="تقويم المذاكرة الأسبوعي"></div>
     </section>
 
     <!-- ═══════════ Summary ═══════════ -->

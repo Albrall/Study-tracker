@@ -827,3 +827,23 @@ body {
   .chips { width: 100%; }
   .chip { flex: 1; text-align: center; }
 }
+
+/* ====================== Touch devices (iPad / tablets) ====================== */
+@media (pointer: coarse) {
+  /* iOS Safari auto-zooms focused fields smaller than 16px — prevent that */
+  .search input,
+  .notes-input,
+  .select,
+  .status-select { font-size: 16px; }
+
+  /* comfortable touch targets (~40px) */
+  .btn,
+  .chip,
+  .select,
+  .status-select { min-height: 40px; }
+  .btn-icon { min-width: 40px; justify-content: center; }
+  .notes-input { padding-block: 9px; }
+
+  /* background-attachment: fixed is unreliable on iOS — let it scroll */
+  body { background-attachment: scroll; }
+}

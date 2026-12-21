@@ -20,27 +20,27 @@ pub struct Topic {
 /// The full curriculum — identical to rows 3..25 of the source spreadsheet.
 pub const TOPICS: [Topic; 23] = [
     Topic { id: 1, system: 0, order: 1, name: "ECG: Basic Consideration", day: 1 },
-    Topic { id: 2, system: 0, order: 2, name: "Approach to Chest Pain", day: 1 },
-    Topic { id: 3, system: 0, order: 3, name: "Approach to Syncope", day: 1 },
-    Topic { id: 4, system: 0, order: 4, name: "Approach to Dyspnea", day: 1 },
-    Topic { id: 5, system: 0, order: 5, name: "Ischemic Heart Disease (ACS)", day: 2 },
-    Topic { id: 6, system: 0, order: 6, name: "Ischemic Heart Disease (Chronic)", day: 2 },
-    Topic { id: 7, system: 0, order: 7, name: "Approach to Dyslipidemia", day: 2 },
-    Topic { id: 8, system: 0, order: 8, name: "Management of Hypertension", day: 2 },
-    Topic { id: 9, system: 0, order: 9, name: "Approach to Arrhythmias", day: 2 },
-    Topic { id: 10, system: 0, order: 10, name: "Approach to Shock", day: 2 },
+    Topic { id: 2, system: 0, order: 2, name: "Hypertension 1+2", day: 1 },
+    Topic { id: 3, system: 0, order: 3, name: "Cardiovascular risk reduction", day: 1 },
+    Topic { id: 4, system: 0, order: 4, name: "Coronary Artery Diseases", day: 1 },
+    Topic { id: 5, system: 0, order: 5, name: "Conductive System Disorders", day: 2 },
+    Topic { id: 6, system: 0, order: 6, name: "Rheumatic Fever", day: 2 },
+    Topic { id: 7, system: 0, order: 7, name: "Valvular Heart Disease", day: 2 },
+    Topic { id: 8, system: 0, order: 8, name: "Infections of the heart", day: 2 },
+    Topic { id: 9, system: 0, order: 9, name: "Myocarditis", day: 2 },
+    Topic { id: 10, system: 0, order: 10, name: "Pericarditis", day: 2 },
     Topic { id: 11, system: 0, order: 11, name: "Heart Failure", day: 3 },
-    Topic { id: 12, system: 1, order: 1, name: "Approach to Cough", day: 3 },
-    Topic { id: 13, system: 1, order: 2, name: "Approach to Hemoptysis", day: 3 },
-    Topic { id: 14, system: 1, order: 3, name: "Pleural Effusion & Empyema", day: 3 },
-    Topic { id: 15, system: 1, order: 4, name: "Bronchial Asthma", day: 4 },
-    Topic { id: 16, system: 1, order: 5, name: "COPD", day: 4 },
-    Topic { id: 17, system: 1, order: 6, name: "Suppurative Lung Diseases", day: 4 },
-    Topic { id: 18, system: 1, order: 7, name: "Interstitial Lung Disease", day: 4 },
-    Topic { id: 19, system: 1, order: 8, name: "Lung Cancer", day: 4 },
-    Topic { id: 20, system: 2, order: 1, name: "Anemia: Approach & Classification", day: 5 },
-    Topic { id: 21, system: 2, order: 2, name: "Anemia: Iron Deficiency", day: 5 },
-    Topic { id: 22, system: 2, order: 3, name: "Anemia: Megaloblastic", day: 5 },
+    Topic { id: 12, system: 1, order: 1, name: "Bronchial Asthma", day: 3 },
+    Topic { id: 13, system: 1, order: 2, name: "COPD", day: 3 },
+    Topic { id: 14, system: 1, order: 3, name: "Suppurative Lung Disease", day: 3 },
+    Topic { id: 15, system: 1, order: 4, name: "Interstitial Lung Diseases", day: 4 },
+    Topic { id: 16, system: 1, order: 5, name: "Pleural Space Disorders", day: 4 },
+    Topic { id: 17, system: 1, order: 6, name: "Pulmonary Vascular Disorders", day: 4 },
+    Topic { id: 18, system: 1, order: 7, name: "Ventilatory Control Disorders", day: 4 },
+    Topic { id: 19, system: 1, order: 8, name: "Respiratory Failure", day: 4 },
+    Topic { id: 20, system: 2, order: 1, name: "Anemia-I", day: 5 },
+    Topic { id: 21, system: 2, order: 2, name: "Anemia-II", day: 5 },
+    Topic { id: 22, system: 2, order: 3, name: "Anemia-III", day: 5 },
     Topic { id: 23, system: 2, order: 4, name: "Hemolytic Disorders", day: 5 },
 ];
 
@@ -225,8 +225,8 @@ mod tests {
         assert_eq!((cardio, pulm, hema), (11, 8, 4));
         assert_eq!(TOPICS[0].name, "ECG: Basic Consideration");
         assert_eq!(TOPICS[10].name, "Heart Failure");
-        assert_eq!(TOPICS[11].name, "Approach to Cough");
-        assert_eq!(TOPICS[19].name, "Anemia: Approach & Classification");
+        assert_eq!(TOPICS[11].name, "Bronchial Asthma");
+        assert_eq!(TOPICS[19].name, "Anemia-I");
         assert_eq!(TOPICS[22].name, "Hemolytic Disorders");
         // suggested days
         assert_eq!(TOPICS[0].day, 1);
